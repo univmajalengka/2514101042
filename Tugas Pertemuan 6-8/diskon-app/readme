@@ -1,0 +1,26 @@
+# Aplikasi Kasir & Penghitungan Diskon (PHP & MySQL)
+
+Aplikasi berbasis web sederhana yang dirancang untuk menghitung diskon belanja secara otomatis berdasarkan ketentuan nominal pembelian, dilengkapi dengan penyimpanan riwayat transaksi ke database MySQL serta antarmuka (*interface*) modern yang responsif.
+
+---
+
+## 🚀 Fitur Utama
+* **Fungsi `hitungDiskon()`**: Prosedur/fungsi PHP terstruktur untuk mengkalkulasi diskon secara otomatis (10% untuk belanja >= Rp 100.000, 5% untuk belanja >= Rp 50.000 dan < Rp 100.000, serta 0% untuk di bawah Rp 50.000).
+* **Format Angka Otomatis**: Kolom input secara dinamis memformat angka dengan pemisah ribuan titik (`1.000.000`) menggunakan JavaScript.
+* **Database MySQL (Laragon)**: Menyimpan setiap riwayat transaksi (total belanja, persentase diskon, jumlah diskon, total bayar, dan waktu transaksi).
+* **Antarmuka Modern**: Dibangun menggunakan *Google Fonts (Inter)* dan *FontAwesome* dengan desain kartu yang bersih dan animasi halus.
+
+---
+
+## 🛠️ Prasyarat (Requirements)
+* [Laragon](https://laragon.org/) (atau server lokal PHP & MySQL lainnya seperti XAMPP).
+* Web Browser (Chrome, Firefox, Edge, dll).
+
+---
+
+## 📂 Struktur Proyek
+```text
+C:\laragon\www\diskon-app\
+│
+├── index.php         # Berisi logika PHP, form input, dan tampilan UI
+└── README.md         # Dokumentasi proyek
