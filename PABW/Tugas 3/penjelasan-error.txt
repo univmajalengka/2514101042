@@ -1,0 +1,351 @@
+======================================================================
+DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB
+TUGAS MATERI MENULIS KODE DENGAN PRINSIP GUIDELINES DAN BEST PRACTICES
+======================================================================
+
+Nama Mahasiswa : Siti Lathifatul Hamidah
+NPM            : 2514101042
+Mata Kuliah    : Pengembangan Aplikasi Berbasis Web
+Semester       : 3
+
+======================================================================
+A. ERROR YANG DITEMUKAN
+======================================================================
+
+1. KESALAHAN PENULISAN VARIABEL PHP
+
+File : proses-pendaftaran-2.php
+Baris : 11 (Estimasi)
+
+Kode Awal:
+```php
+sekolah = $_POST['sekolah_asal'];
+```
+
+Pesan Error:
+```text
+Parse error: syntax error, unexpected token "="
+```
+
+Jenis Error : PHP Syntax Error
+
+Penyebab:
+Variabel sekolah tidak menggunakan tanda dolar ($) di depannya. Dalam PHP, setiap variabel wajib diawali dengan tanda dolar.
+
+Perbaikan:
+Menambahkan tanda dolar ($) sebelum nama variabel.
+
+Kode Baru:
+```php
+$sekolah = $_POST['sekolah_asal'];
+```
+
+Penjelasan:
+Penggunaan tanda dolar merupakan aturan dasar dalam penulisan variabel PHP. Tanpa tanda tersebut, program tidak dapat mengenali variabel dengan benar.
+
+----------------------------------------------------------------------
+2. KESALAHAN TUJUAN REDIRECT
+
+File : proses-pendaftaran-2.php
+Bagian : Pengalihan halaman
+
+Kode Awal:
+```php
+header('Location: index.php?status=sukses');
+header('Location: index.php?status=gagal');
+```
+
+Pesan Error (Jika halaman tidak tersedia):
+```text
+404 Not Found
+```
+
+Jenis Error : Logic Error / Redirect Error
+
+Penyebab:
+Program mengarahkan pengguna ke halaman index.php, padahal file tersebut belum tentu tersedia dalam folder aplikasi.
+
+Perbaikan:
+Mengarahkan pengguna kembali ke halaman Form-daftar.php dengan membawa informasi status pendaftaran.
+
+Kode Baru:
+```php
+header('Location: Form-daftar.php?status=sukses');
+exit;
+```
+
+```php
+header('Location: Form-daftar.php?status=gagal');
+exit;
+```
+
+Penjelasan:
+Tujuan redirect harus disesuaikan dengan nama file yang tersedia. Perintah exit digunakan untuk menghentikan proses PHP setelah pengalihan halaman dilakukan.
+
+----------------------------------------------------------------------
+3. KESALAHAN PENULISAN DOCTYPE HTML
+
+File : Form-daftar.php
+Baris : 1
+
+Kode Awal:
+```html
+<DOCTYPE >
+```
+
+Pesan Error:
+Deklarasi DOCTYPE tidak sesuai dengan standar HTML5.
+
+Jenis Error : HTML Syntax Error
+
+Penyebab:
+Penulisan deklarasi DOCTYPE tidak lengkap karena tidak menggunakan tanda seru dan tidak mencantumkan jenis dokumen HTML.
+
+Perbaikan:
+Mengubah deklarasi menjadi format HTML5 yang benar.
+
+Kode Baru:
+```html
+<!DOCTYPE html>
+```
+
+Penjelasan:
+DOCTYPE berfungsi memberi tahu browser bahwa dokumen menggunakan HTML5 sehingga browser dapat menampilkan halaman sesuai standar HTML.
+
+----------------------------------------------------------------------
+4. KESALAHAN PENGATURAN PASSWORD DATABASE
+
+File : koneksi.php
+Baris : 5
+
+Kode Awal:
+```php
+$password = "12345";
+```
+
+Pesan Error (Jika password tidak sesuai):
+```text
+mysqli_sql_exception:
+Access denied for user 'root'@'localhost'
+```
+
+Jenis Error : Database Connection Error
+
+Penyebab:
+Password yang digunakan dalam kode belum tentu sesuai dengan konfigurasi akun MySQL pada komputer.
+
+Perbaikan:
+Menyesuaikan password dengan konfigurasi MySQL yang digunakan.
+
+Kode Baru (Jika MySQL menggunakan password kosong):
+```php
+$password = "";
+```
+
+Penjelasan:
+Variabel password digunakan untuk menyimpan kata sandi akun MySQL. Apabila akun root tidak menggunakan password, nilainya dapat dikosongkan. Namun, jika akun memiliki password, kode harus menggunakan password yang benar.
+
+----------------------------------------------------------------------
+5. KERENTANAN KEAMANAN SQL INJECTION
+
+File : proses-pendaftaran-2.php
+Bagian : Query penyimpanan data
+
+Kode Awal:
+```php
+$sql = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUE ('$nama', '$alamat', '$jk', '$agama', '$sekolah')";
+
+$query = mysqli_query($db, $sql);
+```
+
+Potensi Masalah : Risiko SQL Injection
+
+Jenis Masalah : Security Vulnerability
+
+Penyebab:
+Program menggabungkan data yang dimasukkan pengguna secara langsung ke dalam perintah SQL. Hal ini dapat dimanfaatkan untuk menyisipkan perintah SQL yang tidak diinginkan.
+
+Perbaikan:
+Menggunakan Prepared Statement untuk memisahkan perintah SQL dari data pengguna.
+
+Kode Baru:
+```php
+$sql = "INSERT INTO calon_siswa
+(nama, alamat, jenis_kelamin, agama, sekolah_asal)
+VALUES (?, ?, ?, ?, ?)";
+
+$stmt = mysqli_prepare($db, $sql);
+
+mysqli_stmt_bind_param(
+    $stmt,
+    "sssss",
+    $nama,
+    $alamat,
+    $jk,
+    $agama,
+    $sekolah
+);
+
+mysqli_stmt_execute($stmt);
+```
+
+Penjelasan:
+Prepared Statement membantu meningkatkan keamanan aplikasi dengan memisahkan perintah SQL dan data yang dimasukkan pengguna sehingga mengurangi risiko SQL Injection.
+
+======================================================================
+B. SARAN PERBAIKAN DAN PENERAPAN BEST PRACTICES
+======================================================================
+
+1. MENGGUNAKAN NULL COALESCING OPERATOR
+
+File : proses-pendaftaran-2.php
+Bagian : Pengambilan data formulir
+
+Kode Awal:
+```php
+$nama = $_POST['nama'];
+$alamat = $_POST['alamat'];
+$jk = $_POST['jenis_kelamin'];
+$agama = $_POST['agama'];
+$sekolah = $_POST['sekolah_asal'];
+```
+
+Potensi Masalah : Undefined Array Key jika data POST tidak tersedia.
+
+Jenis Masalah : Potensi PHP Warning
+
+Penyebab:
+Program mengambil data dari array POST tanpa memastikan bahwa data tersebut tersedia.
+
+Perbaikan:
+Menggunakan operator ?? untuk memberikan nilai default apabila data tidak tersedia.
+
+Kode Baru:
+```php
+$nama = trim($_POST['nama'] ?? '');
+$alamat = trim($_POST['alamat'] ?? '');
+$jk = $_POST['jenis_kelamin'] ?? '';
+$agama = $_POST['agama'] ?? '';
+$sekolah = trim($_POST['sekolah_asal'] ?? '');
+```
+
+Penjelasan:
+Operator ?? memberikan nilai kosong apabila data POST tidak tersedia sehingga membantu mencegah peringatan PHP akibat indeks yang tidak ditemukan.
+
+----------------------------------------------------------------------
+2. MENAMBAHKAN VALIDASI DATA FORMULIR
+
+File : proses-pendaftaran-2.php
+Bagian : Sebelum penyimpanan data
+
+Kode Awal:
+Data dari formulir langsung diproses tanpa pemeriksaan kelengkapan.
+
+Potensi Masalah : Data kosong dapat diproses dan dikirim ke database.
+
+Jenis Masalah : Input Validation Error
+
+Penyebab:
+Program belum melakukan pemeriksaan untuk memastikan seluruh data wajib telah diisi oleh pengguna.
+
+Perbaikan:
+Menambahkan validasi untuk memeriksa kelengkapan data sebelum proses penyimpanan.
+
+Kode Baru:
+```php
+if (
+    $nama === '' ||
+    $alamat === '' ||
+    $jk === '' ||
+    $agama === '' ||
+    $sekolah === ''
+) {
+    header("Location: Form-daftar.php?status=gagal");
+    exit;
+}
+```
+
+Penjelasan:
+Validasi digunakan untuk memastikan seluruh data wajib telah diisi. Jika terdapat data yang kosong, pengguna akan diarahkan kembali ke halaman formulir.
+
+----------------------------------------------------------------------
+3. MEMBATASI PANJANG INPUT SESUAI DATABASE
+
+File : proses-pendaftaran-2.php
+Bagian : Sebelum query INSERT
+
+Kode Awal:
+Program belum memeriksa panjang karakter data yang dimasukkan pengguna.
+
+Potensi Masalah:
+Data yang melebihi batas kolom database dapat menyebabkan kegagalan penyimpanan.
+
+Jenis Masalah : Input Validation Error
+
+Penyebab:
+Setiap kolom pada tabel calon_siswa memiliki batas panjang karakter tertentu, tetapi program belum melakukan pemeriksaan terhadap batas tersebut.
+
+Perbaikan:
+Menambahkan pemeriksaan panjang karakter sesuai struktur tabel database.
+
+Kode Baru:
+```php
+if (
+    strlen($nama) > 64 ||
+    strlen($alamat) > 255 ||
+    strlen($jk) > 16 ||
+    strlen($agama) > 16 ||
+    strlen($sekolah) > 64
+) {
+    header("Location: Form-daftar.php?status=gagal");
+    exit;
+}
+```
+
+Penjelasan:
+Pemeriksaan panjang karakter membantu memastikan data yang dikirim tidak melebihi kapasitas kolom database sehingga proses penyimpanan dapat berjalan dengan baik.
+
+======================================================================
+C. CATATAN TAMBAHAN
+======================================================================
+
+1. PENYESUAIAN STRUKTUR DATABASE
+
+File : calon_siswa.sql
+Bagian : Pembuatan database dan tabel
+
+Kode Baru:
+```sql
+CREATE DATABASE IF NOT EXISTS pendaftaran_siswa;
+
+USE pendaftaran_siswa;
+
+CREATE TABLE IF NOT EXISTS calon_siswa (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    nama VARCHAR(64) NOT NULL,
+    alamat VARCHAR(255) NOT NULL,
+    jenis_kelamin VARCHAR(16) NOT NULL,
+    agama VARCHAR(16) NOT NULL,
+    sekolah_asal VARCHAR(64) NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4;
+```
+
+Penjelasan:
+Database pendaftaran_siswa digunakan untuk menyimpan data calon siswa. Tabel calon_siswa memiliki beberapa kolom untuk menyimpan identitas pendaftar. Penggunaan AUTO_INCREMENT membuat ID bertambah secara otomatis, sedangkan utf8mb4 mendukung penyimpanan berbagai karakter.
+
+======================================================================
+D. KESIMPULAN
+======================================================================
+
+Berdasarkan pemeriksaan program pendaftaran siswa, ditemukan beberapa kesalahan yang meliputi kesalahan penulisan variabel PHP, deklarasi DOCTYPE HTML, pengaturan koneksi database, serta ketidaksesuaian tujuan redirect.
+
+Selain itu, terdapat beberapa saran perbaikan untuk meningkatkan kualitas program, seperti penggunaan null coalescing operator, validasi data formulir, pembatasan panjang input, dan penggunaan Prepared Statement untuk meningkatkan keamanan query SQL.
+
+Perbaikan tersebut diharapkan dapat meningkatkan keamanan, kestabilan, dan kemudahan pemeliharaan aplikasi. Selain itu, tampilan formulir diperbarui menggunakan kombinasi warna soft pink dan sage green agar lebih menarik, modern, responsif, dan nyaman digunakan.
+
+======================================================================
