@@ -1,0 +1,21 @@
+CREATE DATABASE IF NOT EXISTS wisata_keliling_dunia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE wisata_keliling_dunia;
+CREATE TABLE IF NOT EXISTS pemesanan (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ kode_pesanan VARCHAR(30) NOT NULL UNIQUE,
+ nama_pemesan VARCHAR(100) NOT NULL,
+ no_hp VARCHAR(20) NOT NULL,
+ email VARCHAR(120) DEFAULT NULL,
+ tanggal_kunjungan DATE NOT NULL,
+ jenis_tiket ENUM('weekday','weekend') NOT NULL,
+ jumlah_tiket INT UNSIGNED NOT NULL,
+ playground INT UNSIGNED NOT NULL DEFAULT 0,
+ kostum INT UNSIGNED NOT NULL DEFAULT 0,
+ mobil INT UNSIGNED NOT NULL DEFAULT 0,
+ harga_tiket INT UNSIGNED NOT NULL,
+ total_harga INT UNSIGNED NOT NULL,
+ catatan TEXT DEFAULT NULL,
+ status ENUM('Menunggu','Dikonfirmasi','Dibatalkan') NOT NULL DEFAULT 'Menunggu',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
