@@ -1,1 +1,0 @@
-<?php require __DIR__.'/config/database.php';if($_SERVER['REQUEST_METHOD']!=='POST'){header('Location: daftar_pesanan.php');exit;}$id=(int)($_POST['id']??0);if($id>0){$s=$conn->prepare('DELETE FROM pemesanan WHERE id=?');$s->bind_param('i',$id);$s->execute();}header('Location: daftar_pesanan.php?deleted=1');exit;?>
